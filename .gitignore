@@ -1,0 +1,16 @@
+# media, models and working files
+*.mp4
+*.mov
+*.png
+*.jpg
+*.pth
+*.npy
+work/
+output/
+# environments and secrets
+.venv/
+ve/
+__pycache__/
+.env*
+*.pem
+*.key

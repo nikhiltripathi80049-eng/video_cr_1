@@ -1,0 +1,5 @@
+numpy==2.5.5
+openvino==2026.5.1
+nncf==3.5.0
+pillow==13.0.0
+torch==2.16.0
