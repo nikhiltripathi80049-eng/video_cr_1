@@ -24,7 +24,8 @@ y=op.add(y,op.multiply(w,op.subtract(o1,y)))
 y=op.convert(op.round(op.multiply(op.clamp(y,0.,1.),C(255.)),'half_to_even'),'u8')
 m=ov.Model([op.transpose(y,C([0,2,3,1],np.int64))],[cur,prv,po])
 q=c.compile_model(m,'CPU',{'PERFORMANCE_HINT':'LATENCY'}).create_infer_request()
-dec=subprocess.Popen(['ffmpeg','-v','error','-ss',f'{max(A-.5,0)/60:.6f}','-i',V,'-frames:v',str(B-A),'-vf','scale=in_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=rgb24','-f','rawvideo','-'],stdout=subprocess.PIPE)
+# select by frame number: time-based seeking can start one frame early
+dec=subprocess.Popen(['ffmpeg','-v','error','-i',V,'-frames:v',str(B-A),'-vf',f'select=gte(n\\,{A}),scale=in_color_matrix=bt709:flags=accurate_rnd+full_chroma_int,format=rgb24','-fps_mode','passthrough','-f','rawvideo','-'],stdout=subprocess.PIPE)
 enc=subprocess.Popen(['ffmpeg','-v','error','-y','-f','rawvideo','-pix_fmt','rgb24','-s','3840x2160','-r','60','-i','-','-vf','scale=out_color_matrix=bt709:out_range=tv,format=yuv420p,noise=c0s=2:c0f=t','-c:v','libx264','-preset','veryfast','-crf','19','-maxrate','45M','-bufsize','90M','-g','120','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-color_range','tv',OUT+'.tmp.mp4'],stdin=subprocess.PIPE)
 p=None;o=None;n=k=0;t=time.time()
 while len(b:=dec.stdout.read(2764800))==2764800:
